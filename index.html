@@ -487,6 +487,7 @@
                   <th style="min-width:190px;">摘要</th>
                   <th class="text-right">会计凭证金额</th>
                   <th class="text-right">税法规定归集金额</th>
+                  <th class="text-right">高新口径研发费用金额</th>
                   <th>研发项目编号</th>
                   <th>研发项目名称</th>
                   <th>支出类型</th>
@@ -1266,14 +1267,18 @@
           <label for="v-summary" class="field-label">摘要 *</label>
           <input id="v-summary" type="text" required placeholder="如 计提3月智能算法研发人员工资" class="input" style="width:100%;" />
         </div>
-        <div class="grid-2">
+        <div class="grid-3">
           <div>
             <label for="v-acctAmt" class="field-label">会计凭证金额 (元) *</label>
             <input id="v-acctAmt" type="number" step="0.01" min="0" required class="input tabular-nums" style="width:100%;" />
           </div>
           <div>
-            <label for="v-taxAmt" class="field-label">税法规定归集金额 (默认同会计金额，可改) *</label>
+            <label for="v-taxAmt" class="field-label">税法规定归集金额 (默认同会计金额) *</label>
             <input id="v-taxAmt" type="number" step="0.01" min="0" required class="input tabular-nums" style="width:100%;" />
+          </div>
+          <div>
+            <label for="v-htAmt" class="field-label">高新口径研发费用金额 (默认同会计金额) *</label>
+            <input id="v-htAmt" type="number" step="0.01" min="0" required class="input tabular-nums" style="width:100%;" />
           </div>
         </div>
         <div class="grid-2">
@@ -1399,18 +1404,18 @@
     ];
 
     const DEFAULT_VOUCHERS = [
-      { id: 'v1', date: '2026-01-31', voucherNo: '记-0012', acctCode: '5301.01.01', summary: '计提1月视觉算法组研发人员工资及社保', acctAmount: 185000.00, taxAmount: 180000.00, projectCode: 'RD2026-01' },
-      { id: 'v2', date: '2026-01-25', voucherNo: '记-0018', acctCode: '5301.02.01', summary: '领用工业相机及光学镜头测试耗材', acctAmount: 42000.00, taxAmount: 42000.00, projectCode: 'RD2026-01' },
-      { id: 'v3', date: '2026-02-28', voucherNo: '记-0024', acctCode: '5301.03.01', summary: '计提2月GPU训练服务器折旧费', acctAmount: 36000.00, taxAmount: 36000.00, projectCode: 'RD2026-01' },
-      { id: 'v4', date: '2026-02-19', voucherNo: '记-0031', acctCode: '5301.06.01', summary: '研发人员差旅及学术文献检索费', acctAmount: 14500.00, taxAmount: 14500.00, projectCode: 'RD2026-01' },
-      { id: 'v5', date: '2026-03-31', voucherNo: '记-0041', acctCode: '5301.01.02', summary: '计提3月边缘网关硬件研发人员薪酬', acctAmount: 142000.00, taxAmount: 142000.00, projectCode: 'RD2026-02' },
-      { id: 'v6', date: '2026-03-15', voucherNo: '记-0045', acctCode: '5301.05.01', summary: '边缘网关PCB打样及EMC结构设计费', acctAmount: 58000.00, taxAmount: 58000.00, projectCode: 'RD2026-02' },
-      { id: 'v7', date: '2026-03-16', voucherNo: '记-0048', acctCode: '5301.05.02', summary: '边缘网关专用工装夹具调试费', acctAmount: 18000.00, taxAmount: 18000.00, projectCode: 'RD2026-02' },
-      { id: 'v8', date: '2026-03-22', voucherNo: '记-0052', acctCode: '5301.07.01', summary: '委托某高校实验室开展低功耗射频测试', acctAmount: 100000.00, taxAmount: 100000.00, projectCode: 'RD2026-02' },
-      { id: 'v9', date: '2026-03-28', voucherNo: '记-0060', acctCode: '5301.08.01', summary: '研发中心专用实验室房屋折旧费', acctAmount: 24000.00, taxAmount: 0.00, projectCode: 'RD2026-02' },
-      { id: 'v10', date: '2026-02-20', voucherNo: '记-0035', acctCode: '5301.01.03', summary: '2月数据库引擎架构研究阶段工资(费用化)', acctAmount: 95000.00, taxAmount: 95000.00, projectCode: 'RD2026-03' },
-      { id: 'v11', date: '2026-03-31', voucherNo: '记-0068', acctCode: '5301.01.03', summary: '3月数据库内核开发阶段工资(资本化)', acctAmount: 210000.00, taxAmount: 210000.00, projectCode: 'RD2026-03' },
-      { id: 'v12', date: '2026-03-18', voucherNo: '记-0071', acctCode: '5301.04.01', summary: '研发专用分布式存储软件专利摊销(资本化)', acctAmount: 28000.00, taxAmount: 28000.00, projectCode: 'RD2026-03' }
+      { id: 'v1', date: '2026-01-31', voucherNo: '记-0012', acctCode: '5301.01.01', summary: '计提1月视觉算法组研发人员工资及社保', acctAmount: 185000.00, taxAmount: 180000.00, htAmount: 185000.00, projectCode: 'RD2026-01' },
+      { id: 'v2', date: '2026-01-25', voucherNo: '记-0018', acctCode: '5301.02.01', summary: '领用工业相机及光学镜头测试耗材', acctAmount: 42000.00, taxAmount: 42000.00, htAmount: 42000.00, projectCode: 'RD2026-01' },
+      { id: 'v3', date: '2026-02-28', voucherNo: '记-0024', acctCode: '5301.03.01', summary: '计提2月GPU训练服务器折旧费', acctAmount: 36000.00, taxAmount: 36000.00, htAmount: 36000.00, projectCode: 'RD2026-01' },
+      { id: 'v4', date: '2026-02-19', voucherNo: '记-0031', acctCode: '5301.06.01', summary: '研发人员差旅及学术文献检索费', acctAmount: 14500.00, taxAmount: 14500.00, htAmount: 14500.00, projectCode: 'RD2026-01' },
+      { id: 'v5', date: '2026-03-31', voucherNo: '记-0041', acctCode: '5301.01.02', summary: '计提3月边缘网关硬件研发人员薪酬', acctAmount: 142000.00, taxAmount: 142000.00, htAmount: 142000.00, projectCode: 'RD2026-02' },
+      { id: 'v6', date: '2026-03-15', voucherNo: '记-0045', acctCode: '5301.05.01', summary: '边缘网关PCB打样及EMC结构设计费', acctAmount: 58000.00, taxAmount: 58000.00, htAmount: 58000.00, projectCode: 'RD2026-02' },
+      { id: 'v7', date: '2026-03-16', voucherNo: '记-0048', acctCode: '5301.05.02', summary: '边缘网关专用工装夹具调试费', acctAmount: 18000.00, taxAmount: 18000.00, htAmount: 18000.00, projectCode: 'RD2026-02' },
+      { id: 'v8', date: '2026-03-22', voucherNo: '记-0052', acctCode: '5301.07.01', summary: '委托某高校实验室开展低功耗射频测试', acctAmount: 100000.00, taxAmount: 100000.00, htAmount: 100000.00, projectCode: 'RD2026-02' },
+      { id: 'v9', date: '2026-03-28', voucherNo: '记-0060', acctCode: '5301.08.01', summary: '研发中心专用实验室房屋折旧费', acctAmount: 24000.00, taxAmount: 0.00, htAmount: 24000.00, projectCode: 'RD2026-02' },
+      { id: 'v10', date: '2026-02-20', voucherNo: '记-0035', acctCode: '5301.01.03', summary: '2月数据库引擎架构研究阶段工资(费用化)', acctAmount: 95000.00, taxAmount: 95000.00, htAmount: 95000.00, projectCode: 'RD2026-03' },
+      { id: 'v11', date: '2026-03-31', voucherNo: '记-0068', acctCode: '5301.01.03', summary: '3月数据库内核开发阶段工资(资本化)', acctAmount: 210000.00, taxAmount: 210000.00, htAmount: 210000.00, projectCode: 'RD2026-03' },
+      { id: 'v12', date: '2026-03-18', voucherNo: '记-0071', acctCode: '5301.04.01', summary: '研发专用分布式存储软件专利摊销(资本化)', acctAmount: 28000.00, taxAmount: 28000.00, htAmount: 28000.00, projectCode: 'RD2026-03' }
     ];
 
     const DEFAULT_ALLOCATIONS = {
@@ -1447,6 +1452,16 @@
 
     let state = loadState();
     let taxAmtManuallyEdited = false;
+    let htAmtManuallyEdited = false;
+
+    function getVoucherHtAmount(v) {
+      if (v && v.htAmount !== undefined && v.htAmount !== null && v.htAmount !== '') {
+        return Number(v.htAmount) || 0;
+      }
+      const map = resolveMappingByAcctCode(v?.acctCode);
+      if (map && map.htCategory === 'none') return 0;
+      return Number(v?.acctAmount) || 0;
+    }
 
     function loadState() {
       try {
@@ -2022,16 +2037,18 @@
       const list = getFilteredVouchers();
       const tbody = document.getElementById('tbody-vouchers');
       const tfoot = document.getElementById('tfoot-vouchers');
-      let totalAcct = 0, totalTax = 0;
+      let totalAcct = 0, totalTax = 0, totalHt = 0;
       const projSet = new Set();
 
       if (list.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="13" class="text-center text-muted" style="padding:36px;">暂无符合筛选条件的凭证数据</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="14" class="text-center text-muted" style="padding:36px;">暂无符合筛选条件的凭证数据</td></tr>`;
         tfoot.innerHTML = '';
       } else {
         tbody.innerHTML = list.map(v => {
+          const htVal = getVoucherHtAmount(v);
           totalAcct += Number(v.acctAmount) || 0;
           totalTax += Number(v.taxAmount) || 0;
+          totalHt += htVal;
           projSet.add(v.projectCode);
           const map = resolveMappingByAcctCode(v.acctCode);
           const taxCatHtml = map ? `<span style="font-size:12px; color:#047857;">${TAX_CATEGORIES[map.taxCategory] || '-'}</span>` : `<span class="pill-warn">未精确匹配</span>`;
@@ -2049,6 +2066,7 @@
               <td>${v.summary}</td>
               <td class="text-right tabular-nums">${fmtMoney(v.acctAmount)}</td>
               <td class="text-right tabular-nums" style="font-weight:600; color:#059669;">${fmtMoney(v.taxAmount)}</td>
+              <td class="text-right tabular-nums" style="font-weight:600; color:#1d4ed8;">${fmtMoney(htVal)}</td>
               <td>${projCodeHtml}</td>
               <td style="font-size:12px; color:#334155;">${projNameHtml}</td>
               <td>${spendHtml}</td>
@@ -2068,7 +2086,8 @@
             <td colspan="4" class="text-right">筛选合计 (${list.length} 笔)：</td>
             <td class="text-right tabular-nums">${fmtCurrency(totalAcct)}</td>
             <td class="text-right tabular-nums text-emerald">${fmtCurrency(totalTax)}</td>
-            <td colspan="6" class="text-muted" style="font-weight:400; font-size:12px;">税会差异：${fmtCurrency(totalAcct - totalTax)}</td>
+            <td class="text-right tabular-nums text-blue">${fmtCurrency(totalHt)}</td>
+            <td colspan="7" class="text-muted" style="font-weight:400; font-size:12px;">税会差异：${fmtCurrency(totalAcct - totalTax)}</td>
           </tr>
         `;
       }
@@ -2121,11 +2140,16 @@
       const map = resolveMappingByAcctCode(code);
       document.getElementById('v-tax-cat-display').value = map ? TAX_CATEGORIES[map.taxCategory] : '未精确匹配（请在系统设置维护）';
       document.getElementById('v-ht-cat-display').value = map ? HT_CATEGORIES[map.htCategory] : '未精确匹配（请在系统设置维护）';
+      const acctV = document.getElementById('v-acctAmt').value;
       if (!taxAmtManuallyEdited && map && map.taxCategory === 'none') {
         document.getElementById('v-taxAmt').value = '0';
       } else if (!taxAmtManuallyEdited && map && map.taxCategory !== 'none') {
-        const acctV = document.getElementById('v-acctAmt').value;
         if (acctV !== '') document.getElementById('v-taxAmt').value = acctV;
+      }
+      if (!htAmtManuallyEdited && map && map.htCategory === 'none') {
+        document.getElementById('v-htAmt').value = '0';
+      } else if (!htAmtManuallyEdited && map && map.htCategory !== 'none') {
+        if (acctV !== '') document.getElementById('v-htAmt').value = acctV;
       }
 
       const projCode = document.getElementById('v-proj').value.trim();
@@ -2140,12 +2164,16 @@
     ['v-acctCode', 'v-date'].forEach(id => document.getElementById(id).addEventListener('input', syncModalMatchedFields));
     document.getElementById('v-proj').addEventListener('change', syncModalMatchedFields);
     document.getElementById('v-acctAmt').addEventListener('input', (e) => {
+      const map = resolveMappingByAcctCode(document.getElementById('v-acctCode').value);
       if (!taxAmtManuallyEdited) {
-        const map = resolveMappingByAcctCode(document.getElementById('v-acctCode').value);
         document.getElementById('v-taxAmt').value = (map && map.taxCategory === 'none') ? '0' : e.target.value;
+      }
+      if (!htAmtManuallyEdited) {
+        document.getElementById('v-htAmt').value = (map && map.htCategory === 'none') ? '0' : e.target.value;
       }
     });
     document.getElementById('v-taxAmt').addEventListener('input', () => { taxAmtManuallyEdited = true; });
+    document.getElementById('v-htAmt').addEventListener('input', () => { htAmtManuallyEdited = true; });
 
     function openVoucherModal(voucher = null) {
       const modal = document.getElementById('modalVoucher');
@@ -2172,7 +2200,9 @@
       document.getElementById('v-summary').value = voucher ? voucher.summary : '';
       document.getElementById('v-acctAmt').value = voucher ? voucher.acctAmount : '';
       document.getElementById('v-taxAmt').value = voucher ? voucher.taxAmount : '';
+      document.getElementById('v-htAmt').value = voucher ? getVoucherHtAmount(voucher) : '';
       taxAmtManuallyEdited = Boolean(voucher);
+      htAmtManuallyEdited = Boolean(voucher);
       document.getElementById('v-projName').value = voucher && state.projects[voucher.projectCode] ? state.projects[voucher.projectCode].name : '';
       document.getElementById('v-remark').value = voucher ? (voucher.remark || '') : '';
       syncModalMatchedFields();
@@ -2196,6 +2226,8 @@
       const acctAmt = parseFloat(document.getElementById('v-acctAmt').value) || 0;
       const rawTax = document.getElementById('v-taxAmt').value;
       const taxAmt = rawTax === '' ? acctAmt : (parseFloat(rawTax) || 0);
+      const rawHt = document.getElementById('v-htAmt').value;
+      const htAmt = rawHt === '' ? acctAmt : (parseFloat(rawHt) || 0);
 
       const record = {
         id: id || 'v_' + Date.now(),
@@ -2205,6 +2237,7 @@
         summary: document.getElementById('v-summary').value.trim(),
         acctAmount: acctAmt,
         taxAmount: taxAmt,
+        htAmount: htAmt,
         projectCode: projCode,
         remark: document.getElementById('v-remark').value.trim()
       };
@@ -2228,13 +2261,13 @@
 
     document.getElementById('btnDownloadTemplate').addEventListener('click', () => {
       downloadXlsTemplate('财务凭证导入模板.xlsx',
-        ['日期', '凭证号', '会计科目编码', '摘要', '会计凭证金额', '税法规定归集金额(留空默认同会计金额)', '研发项目编号', '备注(选填)'],
+        ['日期', '凭证号', '会计科目编码', '摘要', '会计凭证金额', '税法规定归集金额(留空默认同会计金额)', '高新口径研发费用金额(留空默认同会计金额)', '研发项目编号', '备注(选填)'],
         [
-          ['2026-04-15', '记-0088', '5301.01.01', '计提4月研发人员工资', '165000', '', 'RD2026-01', '4月工资表已核'],
-          ['2026-04-20', '记-0092', '5301.02.01', '采购测试用传感器一批', '28000', '28000', 'RD2026-01', '']
+          ['2026-04-15', '记-0088', '5301.01.01', '计提4月研发人员工资', '165000', '', '', 'RD2026-01', '4月工资表已核'],
+          ['2026-04-20', '记-0092', '5301.02.01', '采购测试用传感器一批', '28000', '28000', '28000', 'RD2026-01', '']
         ]
       );
-      showToast('已下载 .xls 凭证导入模板');
+      showToast('已下载 .xlsx 凭证导入模板');
     });
 
     document.getElementById('inputImportCsv').addEventListener('change', (e) => {
@@ -2250,6 +2283,8 @@
           e.target.value = '';
           return;
         }
+        const headerRow = rows[0] || [];
+        const hasHtCol = headerRow.some(h => String(h || '').includes('高新')) || headerRow.length >= 9;
         let successCount = 0;
         const errors = [];
         for (let i = 1; i < rows.length; i++) {
@@ -2261,8 +2296,9 @@
           const summary = String(cols[3] ?? '').trim();
           const acctAmtStr = String(cols[4] ?? '').trim();
           const taxAmtStr = String(cols[5] ?? '').trim();
-          const projCode = String(cols[6] ?? '').trim();
-          const remark = String(cols[7] ?? '').trim();
+          const htAmtStr = hasHtCol ? String(cols[6] ?? '').trim() : '';
+          const projCode = String((hasHtCol ? cols[7] : cols[6]) ?? '').trim();
+          const remark = String((hasHtCol ? cols[8] : cols[7]) ?? '').trim();
 
           if (!rawDate && !voucherNo && !acctCode && !summary && !acctAmtStr && !projCode) continue;
 
@@ -2280,6 +2316,11 @@
             taxAmount = Number(taxAmtStr.replace(/,/g, ''));
             if (isNaN(taxAmount)) rowErrs.push(`税法规定归集金额「${taxAmtStr}」不是有效数字`);
           }
+          let htAmount = (matchedMap && matchedMap.htCategory === 'none') ? 0 : acctAmount;
+          if (htAmtStr !== '') {
+            htAmount = Number(htAmtStr.replace(/,/g, ''));
+            if (isNaN(htAmount)) rowErrs.push(`高新口径研发费用金额「${htAmtStr}」不是有效数字`);
+          }
           if (!projCode) rowErrs.push('研发项目编号为空');
           else if (projCode === '000000' || !state.projects[projCode]) rowErrs.push(`研发项目编号「${projCode}」未在基础设置中维护`);
 
@@ -2288,12 +2329,11 @@
             continue;
           }
 
-
           state.vouchers.push({
             id: 'imp_' + Date.now() + '_' + i,
             date: normDate, voucherNo, acctCode,
             summary: summary || '导入凭证',
-            acctAmount, taxAmount, projectCode: projCode, remark
+            acctAmount, taxAmount, htAmount, projectCode: projCode, remark
           });
           successCount++;
         }
@@ -2898,7 +2938,7 @@
       const rows = state.vouchers.filter(v => v.date.startsWith(yearStr));
       const d = { personnel: 0, direct: 0, depLong: 0, intangible: 0, design: 0, equipTest: 0, other: 0, outIn: 0 };
       rows.forEach(v => {
-        const amt = Number(v.acctAmount) || 0;
+        const amt = getVoucherHtAmount(v);
         const cat = resolveMappingByAcctCode(v.acctCode)?.htCategory;
         if (!cat || cat === 'none') return;
         if (cat === 'outsourced') d.outIn += amt;
@@ -3269,7 +3309,7 @@
         const rows = state.vouchers.filter(v => v.projectCode === code && v.date.startsWith(year));
         const ht = { personnel: 0, direct: 0, depLong: 0, intangible: 0, design: 0, equipTest: 0, outsourced: 0, other: 0 };
         rows.forEach(v => {
-          const amt = Number(v.acctAmount) || 0;
+          const amt = getVoucherHtAmount(v);
           const cat = resolveMappingByAcctCode(v.acctCode)?.htCategory;
           if (!cat || cat === 'none') return;
           if (cat === 'outsourced') ht.outsourced += amt * 0.8;
