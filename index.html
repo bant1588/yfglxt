@@ -468,7 +468,6 @@
               导入财务凭证(.xlsx)
               <input id="inputImportCsv" type="file" accept=".xlsx,.xls,.csv,.txt" class="hidden" />
             </label>
-            <button id="btnBatchDeleteVouchers" type="button" class="btn btn-outline" style="color:#dc2626; border-color:#fecaca;" disabled>批量删除</button>
             <button id="btnOpenAddVoucher" type="button" class="btn btn-primary">+ 新增凭证</button>
           </div>
         </div>
@@ -483,7 +482,6 @@
             <table>
               <thead>
                 <tr>
-                  <th style="width:36px;" class="text-center"><input id="chkAllVouchers" type="checkbox" title="全选/取消全选" /></th>
                   <th>日期</th>
                   <th>凭证号</th>
                   <th>会计科目编码</th>
@@ -615,11 +613,11 @@
               </div>
               <div>
                 <label for="tax-company-name" class="field-label">纳税人名称</label>
-                <input id="tax-company-name" type="text" value="示例科技有限公司" class="input" style="width:180px;" />
+                <input id="tax-company-name" type="text" value="" placeholder="请输入纳税人名称" class="input" style="width:180px;" />
               </div>
               <div>
                 <label for="tax-company-id" class="field-label">统一社会信用代码</label>
-                <input id="tax-company-id" type="text" value="91310000MA1FL0000X" class="input" style="width:190px; font-family:monospace;" />
+                <input id="tax-company-id" type="text" value="" placeholder="请输入统一社会信用代码" class="input" style="width:190px; font-family:monospace;" />
               </div>
             </div>
             <button id="btnExportTaxSummary" type="button" class="btn btn-outline">导出汇总表(.xlsx)</button>
@@ -752,7 +750,7 @@
             </div>
             <div>
               <label for="ht-revenue" class="field-label">同期销售收入 (元，用于测算研发占比)</label>
-              <input id="ht-revenue" type="number" min="0" step="10000" value="15000000" class="input tabular-nums" style="width:190px;" />
+              <input id="ht-revenue" type="number" min="0" step="10000" value="" placeholder="请输入同期销售收入" class="input tabular-nums" style="width:190px;" />
             </div>
           </div>
           <button id="btnExportHt" type="button" class="btn btn-outline">导出高企研发台账(.xlsx)</button>
@@ -828,7 +826,7 @@
         <div class="card card-pad toolbar">
           <div class="toolbar-group" style="align-items:center;">
             <label for="alloc-month" style="font-size:14px; font-weight:500;">分摊会计期间：</label>
-            <input id="alloc-month" type="month" value="2026-03" class="input" />
+            <input id="alloc-month" type="month" value="" class="input" />
             <div id="alloc-status-badge"></div>
           </div>
           <div class="toolbar-group">
@@ -1213,7 +1211,7 @@
                   导入备份还原数据 (.json)
                   <input id="inputRestoreBackup" type="file" accept=".json" class="hidden" />
                 </label>
-                <button id="btnResetDemo" type="button" class="btn btn-ghost">恢复默认示例数据</button>
+                <button id="btnResetDemo" type="button" class="btn btn-ghost" style="color:#dc2626;">清空并初始化全部数据</button>
               </div>
             </div>
           </div>
@@ -1441,7 +1439,7 @@
   <div id="toastContainer" class="toast-wrap"></div>
 
   <script>
-    const STORAGE_KEY = 'rd_expense_system_v4';
+    const STORAGE_KEY = 'rd_expense_system_v5';
 
     const TAX_CATEGORIES = {
       personnel: '人员人工费用',
@@ -1473,59 +1471,14 @@
     };
 
     const DEFAULT_PROJECTS = {
-      '000000': { name: '非研发项目', status: '未结束', capStartDate: '', planStart: '', planEnd: '', actualStart: '', budget: '', remark: '系统固定（其他信息无需填写）', fixed: true },
-      'RD2026-01': { name: '智能视觉质检算法平台研发', status: '未结束', capStartDate: '', planStart: '2026-01-01', planEnd: '2026-12-31', actualStart: '2026-01-01', budget: 1200000, remark: '重点AI质检项目' },
-      'RD2026-02': { name: '新一代低功耗边缘计算网关', status: '已结束', capStartDate: '', planStart: '2026-01-15', planEnd: '2026-06-30', actualStart: '2026-01-15', budget: 600000, remark: '已完成结题' },
-      'RD2026-03': { name: '工业物联网时序数据库引擎', status: '未结束', capStartDate: '2026-03-01', capEndDate: '', planStart: '2026-02-01', planEnd: '2027-01-31', actualStart: '2026-02-01', budget: 1800000, remark: '3月进入开发资本化阶段' }
+      '000000': { name: '非研发项目', status: '未结束', capStartDate: '', planStart: '', planEnd: '', actualStart: '', budget: '', remark: '系统固定（其他信息无需填写）', fixed: true }
     };
 
-    const DEFAULT_MAPPINGS = [
-      { id: 'm1', code: '5301.01.01', name: '研发支出-人员人工-工资社保', taxCategory: 'personnel', htCategory: 'personnel' },
-      { id: 'm2', code: '5301.01.02', name: '研发支出-人员人工-硬件研发薪酬', taxCategory: 'personnel', htCategory: 'personnel' },
-      { id: 'm3', code: '5301.01.03', name: '研发支出-人员人工-内核研发工资', taxCategory: 'personnel', htCategory: 'personnel' },
-      { id: 'm4', code: '5301.02.01', name: '研发支出-直接投入-测试耗材', taxCategory: 'direct', htCategory: 'direct' },
-      { id: 'm5', code: '5301.03.01', name: '研发支出-折旧费用-仪器设备', taxCategory: 'depreciation', htCategory: 'depLong' },
-      { id: 'm6', code: '5301.04.01', name: '研发支出-无形资产摊销-专利软件', taxCategory: 'intangible', htCategory: 'intangible' },
-      { id: 'm7', code: '5301.05.01', name: '研发支出-设计及打样费', taxCategory: 'design', htCategory: 'design' },
-      { id: 'm8', code: '5301.05.02', name: '研发支出-工装准备及装备调试费', taxCategory: 'other', htCategory: 'equipTest' },
-      { id: 'm9', code: '5301.06.01', name: '研发支出-其他相关-差旅及检索费', taxCategory: 'other', htCategory: 'other' },
-      { id: 'm10', code: '5301.07.01', name: '研发支出-委托外部研发(境内)', taxCategory: 'outsourced', htCategory: 'outsourced' },
-      { id: 'm11', code: '5301.08.01', name: '研发支出-实验室房屋折旧(高企)', taxCategory: 'none', htCategory: 'depLong' }
-    ];
+    const DEFAULT_MAPPINGS = [];
 
     const DEFAULT_VOUCHERS = [];
 
-    const DEFAULT_ALLOCATIONS = {
-      '2026-03': {
-        closed: false,
-        closedAt: '',
-        laborDetails: [
-          { id: 'l1', person: '张伟', target: '智能视觉质检算法平台研发', hours: 120 },
-          { id: 'l2', person: '张伟', target: '新一代低功耗边缘计算网关', hours: 40 },
-          { id: 'l3', person: '李敏', target: '新一代低功耗边缘计算网关', hours: 100 },
-          { id: 'l4', person: '李敏', target: '工业物联网时序数据库引擎', hours: 60 },
-          { id: 'l5', person: '王强', target: '工业物联网时序数据库引擎', hours: 110 },
-          { id: 'l6', person: '王强', target: '非研发项目', hours: 50 }
-        ],
-        machineDetails: [
-          { id: 'mc1', device: 'GPU训练集群-A01', target: '智能视觉质检算法平台研发', hours: 320 },
-          { id: 'mc2', device: 'GPU训练集群-A01', target: '工业物联网时序数据库引擎', hours: 180 },
-          { id: 'mc3', device: '高精度示波器-B02', target: '新一代低功耗边缘计算网关', hours: 210 },
-          { id: 'mc4', device: '高精度示波器-B02', target: '非研发项目', hours: 90 }
-        ],
-        areaDetails: [
-          { id: 'a1', target: '智能视觉质检算法平台研发', value: 180 },
-          { id: 'a2', target: '新一代低功耗边缘计算网关', value: 150 },
-          { id: 'a3', target: '工业物联网时序数据库引擎', value: 120 },
-          { id: 'a4', target: '非研发项目', value: 150 }
-        ],
-        expenses: [
-          { id: 'e1', subject: '辅助人员薪酬', summary: '3月研发测试及实验室管理员薪酬', amount: 36000, basisType: 'labor' },
-          { id: 'e2', subject: '共用仪器设备折旧', summary: '3月GPU集群及示波器折旧费', amount: 52000, basisType: 'machine' },
-          { id: 'e3', subject: '研发中心水电物业费', summary: '3月研发大楼水电燃气及物业费', amount: 18000, basisType: 'area' }
-        ]
-      }
-    };
+    const DEFAULT_ALLOCATIONS = {};
 
     let state = loadState();
     let taxAmtManuallyEdited = false;
@@ -2010,7 +1963,7 @@
         if (p?.capStartDate) years.add(p.capStartDate.slice(0, 4));
         if (p?.capEndDate) years.add(p.capEndDate.slice(0, 4));
       });
-      if (years.size === 0) years.add('2026');
+      if (years.size === 0) years.add(String(new Date().getFullYear()));
       return Array.from(years).sort().reverse();
     }
 
@@ -2112,35 +2065,6 @@
       }).sort((a, b) => a.date.localeCompare(b.date));
     }
 
-    let selectedVoucherIds = new Set();
-
-    function updateBatchDeleteBtnState(filteredList) {
-      const validIds = new Set(state.vouchers.map(v => v.id));
-      selectedVoucherIds.forEach(id => { if (!validIds.has(id)) selectedVoucherIds.delete(id); });
-      const btn = document.getElementById('btnBatchDeleteVouchers');
-      if (btn) {
-        btn.disabled = selectedVoucherIds.size === 0;
-        btn.textContent = selectedVoucherIds.size > 0 ? `批量删除 (${selectedVoucherIds.size})` : '批量删除';
-      }
-      const chkAll = document.getElementById('chkAllVouchers');
-      if (chkAll) {
-        if (!filteredList || filteredList.length === 0) {
-          chkAll.checked = false;
-          chkAll.indeterminate = false;
-        } else {
-          const checkedCount = filteredList.filter(v => selectedVoucherIds.has(v.id)).length;
-          chkAll.checked = checkedCount === filteredList.length;
-          chkAll.indeterminate = checkedCount > 0 && checkedCount < filteredList.length;
-        }
-      }
-    }
-
-    window.toggleVoucherCheck = function(id, checked) {
-      if (checked) selectedVoucherIds.add(id);
-      else selectedVoucherIds.delete(id);
-      updateBatchDeleteBtnState(getFilteredVouchers());
-    };
-
     function renderCollectionModule() {
       populateFilterOptions();
       const list = getFilteredVouchers();
@@ -2150,7 +2074,7 @@
       const projSet = new Set();
 
       if (list.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="15" class="text-center text-muted" style="padding:36px;">暂无符合筛选条件的凭证数据</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="14" class="text-center text-muted" style="padding:36px;">暂无符合筛选条件的凭证数据</td></tr>`;
         tfoot.innerHTML = '';
       } else {
         tbody.innerHTML = list.map(v => {
@@ -2169,7 +2093,6 @@
           const spendHtml = spendLabel === '资本化' ? `<span class="pill-purple">资本化</span>` : `<span class="pill-green">${spendLabel}</span>`;
           return `
             <tr>
-              <td class="text-center"><input type="checkbox" onchange="toggleVoucherCheck('${v.id}', this.checked)" ${selectedVoucherIds.has(v.id) ? 'checked' : ''} /></td>
               <td class="tabular-nums">${v.date}</td>
               <td style="font-weight:600;">${v.voucherNo}</td>
               <td style="font-family:monospace; font-size:12px; color:#475569;">${v.acctCode}</td>
@@ -2193,7 +2116,7 @@
 
         tfoot.innerHTML = `
           <tr>
-            <td colspan="5" class="text-right">筛选合计 (${list.length} 笔)：</td>
+            <td colspan="4" class="text-right">筛选合计 (${list.length} 笔)：</td>
             <td class="text-right tabular-nums">${fmtCurrency(totalAcct)}</td>
             <td class="text-right tabular-nums text-emerald">${fmtCurrency(totalTax)}</td>
             <td class="text-right tabular-nums text-blue">${fmtCurrency(totalHt)}</td>
@@ -2202,7 +2125,6 @@
         `;
       }
 
-      updateBatchDeleteBtnState(list);
       document.getElementById('kpi-voucher-count').textContent = `${list.length} 笔`;
       document.getElementById('kpi-project-count').textContent = `涉及 ${projSet.size} 个研发项目`;
       document.getElementById('kpi-acct-total').textContent = fmtCurrency(totalAcct);
@@ -2212,7 +2134,9 @@
       const projSumEl = document.getElementById('tbody-m1-projsum');
       if (projSumEl) {
         const codes = getAllProjectCodes();
-        projSumEl.innerHTML = codes.map(c => {
+        projSumEl.innerHTML = codes.length === 0
+          ? `<tr><td colspan="6" class="text-center text-muted" style="padding:28px;">暂无研发项目数据，请先在「基础设置」中添加研发项目</td></tr>`
+          : codes.map(c => {
           const pRows = state.vouchers.filter(v => v.projectCode === c);
           const a = pRows.reduce((x, y) => x + (Number(y.acctAmount)||0), 0);
           const t = pRows.reduce((x, y) => x + (Number(y.taxAmount)||0), 0);
@@ -2300,9 +2224,9 @@
 
       document.getElementById('modalVoucherTitle').textContent = voucher ? '编辑财务凭证' : '新增财务凭证';
       document.getElementById('v-id').value = voucher ? voucher.id : '';
-      document.getElementById('v-date').value = voucher ? voucher.date : '2026-03-31';
+      document.getElementById('v-date').value = voucher ? voucher.date : getTodayStr();
       document.getElementById('v-no').value = voucher ? voucher.voucherNo : '';
-      document.getElementById('v-acctCode').value = voucher ? voucher.acctCode : '5301.01.01';
+      document.getElementById('v-acctCode').value = voucher ? voucher.acctCode : '';
       if (voucher) {
         projSelect.value = rdCodes.includes(voucher.projectCode) ? voucher.projectCode : '';
       } else {
@@ -2547,27 +2471,13 @@
     };
 
     window.deleteVoucher = function(id) {
-      state.vouchers = state.vouchers.filter(x => x.id !== id);
-      selectedVoucherIds.delete(id);
-      saveState(); refreshAllLedgers(); showToast('凭证已删除', 'warning');
-    };
-
-    document.getElementById('chkAllVouchers').addEventListener('change', (e) => {
-      const list = getFilteredVouchers();
-      list.forEach(v => {
-        if (e.target.checked) selectedVoucherIds.add(v.id);
-        else selectedVoucherIds.delete(v.id);
+      const v = state.vouchers.find(x => x.id === id);
+      if (!v) return;
+      openDeleteConfirm(`确定要删除凭证 <strong>「${escXml(v.voucherNo)} - ${escXml(v.summary)}」</strong> 吗？删除后将无法恢复。`, () => {
+        state.vouchers = state.vouchers.filter(x => x.id !== id);
+        saveState(); refreshAllLedgers(); showToast('凭证已删除', 'warning');
       });
-      renderCollectionModule();
-    });
-
-    document.getElementById('btnBatchDeleteVouchers').addEventListener('click', () => {
-      if (selectedVoucherIds.size === 0) return;
-      const cnt = selectedVoucherIds.size;
-      state.vouchers = state.vouchers.filter(v => !selectedVoucherIds.has(v.id));
-      selectedVoucherIds.clear();
-      saveState(); refreshAllLedgers(); showToast(`已批量删除 ${cnt} 笔凭证`, 'warning');
-    });
+    };
 
     document.getElementById('btnDownloadTemplate').addEventListener('click', () => {
       downloadXlsTemplate('财务凭证导入模板.xlsx',
@@ -2710,7 +2620,7 @@
 
       const selProj = document.getElementById('tax-detail-project');
       const curP = selProj.value || projCodes[0];
-      selProj.innerHTML = projCodes.map(c => `<option value="${c}">${c} - ${state.projects[c]?.name || ''}</option>`).join('');
+      selProj.innerHTML = projCodes.length === 0 ? '<option value="">暂无研发项目</option>' : projCodes.map(c => `<option value="${c}">${c} - ${state.projects[c]?.name || ''}</option>`).join('');
       if (projCodes.includes(curP)) selProj.value = curP;
 
       const selA107 = document.getElementById('a107-year');
@@ -2735,6 +2645,13 @@
       const projCode = document.getElementById('tax-detail-project').value;
       const year = document.getElementById('tax-detail-year').value;
       const typeFilter = document.getElementById('tax-detail-type').value;
+      if (!projCode) {
+        document.getElementById('tax-detail-meta').innerHTML = '<span class="text-muted">请先在「基础设置」中添加研发项目</span>';
+        document.getElementById('tax-detail-subtitle').textContent = `属期：${year}年度 ｜ 金额单位：元`;
+        document.getElementById('tbody-tax-detail').innerHTML = `<tr><td colspan="14" class="text-center text-muted" style="padding:32px;">暂无研发项目，请先在「基础设置」中添加研发项目</td></tr>`;
+        document.getElementById('tfoot-tax-detail').innerHTML = '';
+        return;
+      }
       const proj = state.projects[projCode] || { name: projCode, status: '未结束', capStartDate: '' };
 
       const capAssetInfo = proj.capStartDate
@@ -2908,8 +2825,8 @@
       const compName = document.getElementById('tax-company-name').value;
       const compId = document.getElementById('tax-company-id').value;
       document.getElementById('tax-summary-header-info').innerHTML = `
-        <span>纳税人识别号（统一社会信用代码）：<strong>${compId}</strong></span>
-        <span>纳税人名称：<strong>${compName}</strong></span>
+        <span>纳税人识别号（统一社会信用代码）：<strong>${escXml(compId) || '-'}</strong></span>
+        <span>纳税人名称：<strong>${escXml(compName) || '-'}</strong></span>
         <span>属期：<strong>${year}年度</strong></span>
         <span>金额单位：元</span>
       `;
@@ -2979,6 +2896,7 @@
 
     document.getElementById('btnExportTaxDetail').addEventListener('click', () => {
       const projCode = document.getElementById('tax-detail-project').value;
+      if (!projCode) { showToast('请先在基础设置中添加研发项目', 'warning'); return; }
       const year = document.getElementById('tax-detail-year').value;
       const typeFilter = document.getElementById('tax-detail-type').value;
       const proj = state.projects[projCode] || { name: projCode, status: '未结束', capStartDate: '' };
@@ -4319,7 +4237,10 @@
       }
 
       const tbodyProj = document.getElementById('tbody-project-rules');
-      tbodyProj.innerHTML = getAllProjectCodes().map(c => {
+      const allRdCodes = getAllProjectCodes();
+      tbodyProj.innerHTML = allRdCodes.length === 0
+        ? `<tr><td colspan="11" class="text-center text-muted" style="padding:24px;">暂无研发项目，请在上方新增研发项目规则</td></tr>`
+        : allRdCodes.map(c => {
         const p = state.projects[c] || { name: c, status: '未结束', capStartDate: '' };
         const planStr = (p.planStart || p.planEnd) ? `${p.planStart || '?'} ~ ${p.planEnd || '?'}` : '-';
         if (c === '000000') {
@@ -4608,18 +4529,20 @@
     });
 
     document.getElementById('btnResetDemo').addEventListener('click', () => {
-      state = {
-        projects: JSON.parse(JSON.stringify(DEFAULT_PROJECTS)),
-        subjectMappings: JSON.parse(JSON.stringify(DEFAULT_MAPPINGS)),
-        vouchers: JSON.parse(JSON.stringify(DEFAULT_VOUCHERS)),
-        allocations: JSON.parse(JSON.stringify(DEFAULT_ALLOCATIONS)),
-        a107012: {},
-        a107041: {}
-      };
-      saveState();
-      const allocInput = document.getElementById('alloc-month'); if (allocInput) allocInput.value = getInitialAllocMonth();
-      renderCollectionModule(); renderTaxModule(); renderHighTechModule(); renderAllocationModule(); renderSettingsModule();
-      showToast('已恢复默认示例数据');
+      openDeleteConfirm('确定要<strong>清空并初始化全部系统数据</strong>吗？所有已录入的凭证、科目映射、研发项目、分摊记录及申报表数据将被清空且无法恢复！', () => {
+        state = {
+          projects: JSON.parse(JSON.stringify(DEFAULT_PROJECTS)),
+          subjectMappings: JSON.parse(JSON.stringify(DEFAULT_MAPPINGS)),
+          vouchers: JSON.parse(JSON.stringify(DEFAULT_VOUCHERS)),
+          allocations: JSON.parse(JSON.stringify(DEFAULT_ALLOCATIONS)),
+          a107012: {},
+          a107041: {}
+        };
+        saveState();
+        const allocInput = document.getElementById('alloc-month'); if (allocInput) allocInput.value = getInitialAllocMonth();
+        renderCollectionModule(); renderTaxModule(); renderHighTechModule(); renderAllocationModule(); renderSettingsModule();
+        showToast('已清空并初始化全部系统数据', 'warning');
+      });
     });
 
 
